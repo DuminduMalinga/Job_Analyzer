@@ -1,0 +1,38 @@
+{
+  "headline": "Intern / junior Mobile App Developer (Flutter)",
+  "summary": "Third-year IT undergraduate (BSc IT at Rajarata University, plus BIT at UCSC, both in progress) based in Matale, Sri Lanka. Has built and published 8 projects: 6 Flutter/Dart apps, one native Android (Java) app and one full-stack React + FastAPI web platform. Main strength is Flutter with Provider/Riverpod, Supabase, SQLite and REST APIs; React/TypeScript is a secondary skill.",
+  "target_roles": [
+    "Intern Mobile App Developer",
+    "Flutter Developer (intern, trainee or junior)",
+    "Associate / Junior Software Engineer (mobile)",
+    "Android Developer (intern or junior)",
+    "Intern Software Engineer",
+    "Junior Full-Stack Developer (React + mobile)"
+  ],
+  "seniority": "Internship, trainee, entry level or junior (0-1 years). Not mid-level, senior, lead or manager roles.",
+  "availability": "Immediate start, full-time or part-time, 3-6 month internship (extendable). Also open to permanent junior roles.",
+  "locations": "Sri Lanka on-site or hybrid (Colombo, Kandy, Matale and nearby), or fully remote roles open to candidates in Sri Lanka / Asia / worldwide.",
+  "languages_spoken": ["English", "Sinhala"],
+  "skills": {
+    "strong": ["Flutter", "Dart", "Provider", "Riverpod", "go_router", "Supabase", "SQLite", "REST APIs", "Material 3", "Responsive UI", "Git"],
+    "good": ["Java", "Android", "Firebase Authentication", "Firestore", "PostgreSQL", "React", "TypeScript", "JavaScript", "Tailwind CSS", "Python", "FastAPI", "SQL"],
+    "familiar": ["MySQL", "three.js", "Vite", "Docker Compose", "Figma", "C/C++", "Agile/Scrum", "Unit testing"]
+  },
+  "highlights": [
+    "CeylonGO: bilingual Sri Lanka railway app with Riverpod, go_router, Supabase and OpenStreetMap maps",
+    "LiviSpace: Flutter interior design app with Supabase auth/storage and AI layout services",
+    "Velora: shopping app with Provider, REST API, PayHere checkout and unit tests",
+    "InteriorAI: React + TypeScript + FastAPI platform with YOLO/OCR, three.js 3D view, Docker, Vercel",
+    "GoalReflect: native Android (Java) app, led a 3-person team"
+  ],
+  "prefer": [
+    "Flutter or mobile-focused roles",
+    "Internships and graduate/trainee programmes",
+    "Sri Lankan IT companies and startups, or remote-friendly startups"
+  ],
+  "avoid": [
+    "Roles requiring 2+ years of professional experience",
+    "Senior, lead, principal, staff or manager roles",
+    "Roles that require on-site work outside Sri Lanka with no visa sponsorship"
+  ]
+}
