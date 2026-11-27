@@ -3,6 +3,9 @@
 [alerts]
 # Send a Telegram alert when the AI score is at least this (0-100).
 min_score = 70
+# Keyword scoring (used when the AI is unavailable) is less accurate, so it
+# needs a higher score before it alerts you.
+keyword_min_score = 80
 # Ignore posts older than this many days (when the source gives a date).
 max_age_days = 21
 # Most jobs sent to the AI in one run. Extra jobs wait for the next run,
@@ -10,9 +13,16 @@ max_age_days = 21
 max_ai_per_run = 40
 
 [ai]
-# claude-opus-5-5 is the most accurate. claude-haiku-5-5 is far cheaper
-# and is usually good enough for scoring. Override with the AI_MODEL env var.
-model = "claude-opus-5-5"
+# Which AI scores jobs: "gemini" (free tier), "claude" (paid credits) or
+# "keywords" (no AI). Override with the AI_PROVIDER env var.
+# If the AI's key is missing or it fails, keyword scoring is used instead.
+provider = "gemini"
+gemini_model = "gemini-3.5-flash-lite"
+# Seconds between Gemini calls, to stay under the free per-minute limit.
+gemini_delay_seconds = 4
+# claude-opus-5-5 is the most accurate; claude-haiku-5-5 is far cheaper.
+claude_model = "claude-opus-5-5"
+# AI_MODEL env var overrides the model for whichever provider is used.
 
 [prefilter]
 # A job must mention at least one of these (title or description) before

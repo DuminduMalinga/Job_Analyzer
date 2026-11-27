@@ -1,13 +1,24 @@
 # Job Radar
 
 A personal job-alert service. Every 30 minutes it checks job sources, skips
-posts it has already seen, asks Claude how well each new post fits your CV,
-and sends a Telegram message for good matches (score 70+ by default).
-It runs on GitHub Actions for free, so it works even when your PC is off.
+posts it has already seen, asks an AI (Google Gemini, free tier) how well each
+new post fits your CV, and sends a Telegram message for good matches (score 70+
+by default). It runs on GitHub Actions for free, so it works even when your PC is off.
 
 ```
-job sources ──> skip seen (Neon DB) ──> keyword filter ──> Claude score ──> Telegram alert
+job sources ──> skip seen (Neon DB) ──> keyword filter ──> AI score ──> Telegram alert
+                                                     (keyword score if the AI fails)
 ```
+
+## Scoring
+
+| Provider | Cost | Notes |
+|---|---|---|
+| `gemini` (default) | Free tier | Model `gemini-3.5-flash-lite`. On the free tier, Google may use what you send to improve its products; the profile has no contact details. |
+| `claude` | Paid API credits | More accurate. Set `provider = "claude"` and `ANTHROPIC_API_KEY`. |
+| `keywords` | Free, no AI | Counts your skills in the post and checks seniority and location words. Used automatically when the AI key is missing or the AI fails 3 times in a row. Needs a score of 80+ (`keyword_min_score`) to alert. |
+
+In the run log, keyword scores are marked with a `k`, and their Telegram alerts say "keyword score".
 
 ## What's watched now
 
@@ -26,7 +37,7 @@ job sources ──> skip seen (Neon DB) ──> keyword filter ──> Claude sc
 | `config.toml` | Alert score, keyword filter, AI model, which sources and companies to watch |
 | `jobradar/main.py` | One run from start to finish |
 | `jobradar/sources/` | One file per job source |
-| `jobradar/scoring.py` | The Claude prompt and scoring |
+| `jobradar/scoring.py` | The AI prompt, the Gemini / Claude / keyword scorers |
 | `jobradar/notify.py` | Telegram messages |
 | `jobradar/db.py`, `schema.sql` | Remembers seen jobs in Neon |
 | `.github/workflows/job-radar.yml` | The 30-minute schedule |
@@ -39,7 +50,8 @@ job sources ──> skip seen (Neon DB) ──> keyword filter ──> Claude sc
    connection string (Dashboard > Connect). The table is created on the first run.
 2. **Telegram bot**: in Telegram, message `@BotFather`, send `/newbot`, and copy the token.
    Then open your new bot and send it any message.
-3. **Anthropic API key**: create one at [console.anthropic.com](https://console.anthropic.com).
+3. **Gemini API key**: sign in at [aistudio.google.com](https://aistudio.google.com)
+   with a Google account, click **Get API key**, and create a key. No card needed.
 
 ### 2. Run it on your PC
 
@@ -60,7 +72,7 @@ scored on later runs. After that, only new posts are scored.
 
 1. Push this repo to GitHub.
 2. Repo **Settings > Secrets and variables > Actions > New repository secret**, add:
-   `DATABASE_URL`, `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+   `DATABASE_URL`, `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 3. **Actions** tab > **Job Radar** > **Run workflow** to test it once.
 
 **GitHub free minutes:** a private repo gets 2,000 free minutes a month. Each run
@@ -74,9 +86,10 @@ public repo; any commit turns it back on.
 
 - **Too many weak alerts?** Raise `min_score` in `config.toml`.
 - **Missing jobs?** Add words to `include_keywords`, or lower `min_score`.
-- **AI cost:** `claude-opus-5-5` is the default and the most accurate. To cut cost a
-  lot, set `model = "claude-haiku-5-5"` in `config.toml` (or an `AI_MODEL`
-  repository variable). The keyword filter already stops most jobs before the AI.
+- **Gemini free limit reached?** Raise `gemini_delay_seconds`, or lower
+  `max_ai_per_run`. Jobs scored while the AI is down get a keyword score instead.
+- **Switch model or provider:** edit `[ai]` in `config.toml`, or set `AI_PROVIDER` /
+  `AI_MODEL` repository variables on GitHub.
 - **Add a company:** find its board name in its careers page URL, test it with
   `python -m jobradar.check_board greenhouse <name>`, then add it to `config.toml`.
 

@@ -1,7 +1,7 @@
 """One run: fetch jobs, skip ones already seen, score the new ones, alert on good fits.
 
     python -m jobradar.main            # normal run
-    python -m jobradar.main --dry-run  # fetch and filter only: no AI, no Telegram, no database writes
+    python -m jobradar.main --dry-run  # fetch and filter only: no scoring, no Telegram, no database writes
 """
 from __future__ import annotations
 
@@ -74,10 +74,6 @@ def main() -> None:
     alerts = cfg["alerts"]
 
     dry = args.dry_run
-    if not dry and not os.getenv("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY is not set, so this is a dry run.")
-        dry = True
-
     jobs = collect(cfg, all_sources=args.all_sources or dry)
     store = Store()
     if not store.persistent:
@@ -104,19 +100,18 @@ def main() -> None:
         return
 
     from .notify import send_alert
-    from .scoring import Scorer
+    from .scoring import make_scorer
 
-    scorer = Scorer(load_profile(), cfg["ai"]["model"])
+    scorer = make_scorer(load_profile(), cfg["ai"])
     batch = candidates[: alerts["max_ai_per_run"]]
     if len(candidates) > len(batch):
         print(f"Scoring {len(batch)} now; {len(candidates) - len(batch)} wait for the next run.")
     sent = 0
     for job in batch:
         s = scorer.score(job)
-        if s is None:
-            continue  # not saved, so it's retried next run
-        good = s.score >= alerts["min_score"]
-        print(f"  {s.score:3d}  {job.title} @ {job.company}")
+        threshold = alerts["min_score"] if s.by_ai else alerts.get("keyword_min_score", 80)
+        good = s.score >= threshold
+        print(f"  {s.score:3d}{'' if s.by_ai else 'k'}  {job.title} @ {job.company}")
         notified = send_alert(job, s) if good else False
         sent += notified
         store.save(job, s.score, s.verdict, s.matched, s.missing, notified)
