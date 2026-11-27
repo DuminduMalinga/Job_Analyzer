@@ -2,13 +2,12 @@
 
     python -m jobradar.check_board greenhouse <name>
     python -m jobradar.check_board lever <name>
-    python -m jobradar.check_board workable <name>
 """
 import sys
 
 from .sources import ats
 
-if len(sys.argv) != 3 or sys.argv[1] not in ("greenhouse", "lever", "workable"):
+if len(sys.argv) != 3 or sys.argv[1] not in ("greenhouse", "lever"):
     raise SystemExit(__doc__)
 kind, name = sys.argv[1], sys.argv[2]
 try:

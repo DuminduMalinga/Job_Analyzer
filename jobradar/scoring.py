@@ -78,6 +78,32 @@ def _from_json(text: str) -> Score | None:
         return None
 
 
+_MAX_IMAGE_BYTES = 8 * 1024 * 1024
+_IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+
+
+def _download_image(url: str) -> tuple[bytes, str] | None:
+    """Download a job advert picture for the AI. Returns None if it can't."""
+    import requests
+
+    from .sources import HEADERS
+
+    for _ in range(2):  # some sites drop large downloads now and then
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=60)
+            resp.raise_for_status()
+            mime = resp.headers.get("content-type", "").split(";")[0].strip().lower()
+            if mime == "image/jpg":
+                mime = "image/jpeg"
+            if mime not in _IMAGE_TYPES or len(resp.content) > _MAX_IMAGE_BYTES:
+                return None
+            return resp.content, mime
+        except requests.RequestException:
+            continue
+    print(f"  couldn't download advert image: {url}")
+    return None
+
+
 # --------------------------------------------------------------------------- Gemini
 class GeminiScorer:
     name = "gemini"
@@ -105,12 +131,26 @@ class GeminiScorer:
         if wait > 0:
             time.sleep(wait)
         self._last_call = time.monotonic()
+        contents: list = [_post_text(job)]
+        image = _download_image(job.image_url) if job.image_url else None
+        if image:
+            data, mime = image
+            contents = [self.types.Part.from_bytes(data=data, mime_type=mime),
+                        _post_text(job) + "\n\nThe job advert image is attached; read it for the details."]
         try:
             resp = self.client.models.generate_content(
-                model=self.model, contents=_post_text(job), config=self.config
+                model=self.model, contents=contents, config=self.config
             )
         except errors.APIError as e:
+            if image and e.code == 400:
+                # Gemini couldn't read the picture: try again with the text only.
+                print("  Gemini couldn't read the advert image; scoring from text only")
+                job.image_url = ""
+                return self.score(job)
             print(f"  Gemini error {e.code}: {str(e)[:150]}")
+            return None
+        except Exception as e:  # network drops etc.; the SDK already retried
+            print(f"  Gemini connection problem: {type(e).__name__}: {str(e)[:120]}")
             return None
         return _from_json(resp.text or "")
 
@@ -149,6 +189,9 @@ class ClaudeScorer:
             return None
         except anthropic.APIConnectionError:
             print("  Claude connection error")
+            return None
+        except Exception as e:  # anything unexpected: fall back for this job
+            print(f"  Claude problem: {type(e).__name__}")
             return None
         if resp.stop_reason == "refusal":
             return Score(0, "Model declined to score this post.", [], [])

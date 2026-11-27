@@ -1,4 +1,4 @@
-"""Company career boards hosted on Greenhouse, Lever and Workable.
+"""Company career boards hosted on Greenhouse and Lever.
 
 These hiring systems publish each company's open jobs in a public format,
 so a company's jobs can be read directly by its board name.
@@ -50,23 +50,3 @@ def lever(company: str) -> list[Job]:
         ))
     return jobs
 
-
-def workable(account: str) -> list[Job]:
-    data = get_json(f"https://apply.workable.com/api/v1/widget/accounts/{account}", {"details": "true"})
-    company = data.get("name") or account
-    jobs = []
-    for item in data.get("jobs", []):
-        place = ", ".join(p for p in (item.get("city"), item.get("country")) if p)
-        if item.get("telecommuting"):
-            place = f"Remote {place}".strip()
-        jobs.append(Job(
-            source="workable",
-            source_id=f"{account}-{item.get('shortcode')}",
-            title=item.get("title", ""),
-            company=company,
-            url=item.get("url") or item.get("application_url") or "",
-            description=clean_html(item.get("description")),
-            location=place,
-            posted_at=parse_iso(item.get("published_on") or item.get("created_at")),
-        ))
-    return jobs

@@ -24,10 +24,17 @@ In the run log, keyword scores are marked with a `k`, and their Telegram alerts 
 
 | Source | What it gives | Key needed |
 |---|---|---|
+| Rooster (rooster.jobs) | Latest ~150 Sri Lankan jobs, full text | No |
+| XpressJobs (xpress.jobs) | IT software, IT hardware, QA and tech-startup jobs in Sri Lanka | No |
+| topjobs.lk | IT software and IT hardware/networks jobs in Sri Lanka | No |
 | Remotive | Remote software jobs (checked every ~6 hours, as Remotive asks) | No |
 | Arbeitnow | Remote jobs from a European job board | No |
 | Hacker News "Who is hiring?" | Monthly startup hiring thread, remote posts only | No |
-| Greenhouse / Lever / Workable | Open jobs of the companies you list in `config.toml` | No |
+| Greenhouse / Lever | Open jobs of the companies you list in `config.toml` | No |
+
+Many Sri Lankan job ads (topjobs, XpressJobs) are a picture rather than text.
+For jobs that pass the keyword filter, the picture is downloaded and Gemini
+reads it. Keyword scoring can't read pictures, so those jobs rely on their title.
 
 ## Files
 
@@ -96,7 +103,6 @@ public repo; any commit turns it back on.
 ## Roadmap
 
 - **Phase 2:** read LinkedIn, Wellfound and YC job-alert emails from Gmail; add
-  topjobs.lk, Rooster Jobs and xpress.jobs (RSS or listing page); add Adzuna, Jooble
-  and JSearch.
+  Adzuna, Jooble and JSearch.
 - **Phase 3:** Telegram job channels; watch startup careers pages for changes;
   optional Chrome extension that scores the job page you're viewing.

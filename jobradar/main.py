@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 from .db import Store
 from .filters import passes_prefilter, too_old
 from .models import Job
-from .sources import arbeitnow, ats, hackernews, remotive
+from .sources import arbeitnow, ats, hackernews, remotive, rooster, topjobs, xpressjobs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -38,13 +38,19 @@ def remotive_due(force: bool) -> bool:
 def collect(cfg: dict, all_sources: bool) -> list[Job]:
     src = cfg["sources"]
     tasks = []
+    if src.get("rooster"):
+        tasks.append(("rooster", rooster.fetch))
+    if src.get("xpressjobs"):
+        tasks.append(("xpressjobs", xpressjobs.fetch))
+    if src.get("topjobs"):
+        tasks.append(("topjobs", topjobs.fetch))
     if src.get("remotive") and remotive_due(all_sources):
         tasks.append(("remotive", remotive.fetch))
     if src.get("arbeitnow"):
         tasks.append(("arbeitnow", arbeitnow.fetch))
     if src.get("hackernews"):
         tasks.append(("hackernews", hackernews.fetch))
-    for kind in ("greenhouse", "lever", "workable"):
+    for kind in ("greenhouse", "lever"):
         for name in src.get(kind, []):
             tasks.append((f"{kind}/{name}", lambda k=kind, n=name: getattr(ats, k)(n)))
 
@@ -108,6 +114,11 @@ def main() -> None:
         print(f"Scoring {len(batch)} now; {len(candidates) - len(batch)} wait for the next run.")
     sent = 0
     for job in batch:
+        if job.load_details:
+            try:
+                job.load_details(job)
+            except Exception as e:  # score with what we have
+                print(f"  couldn't load full advert for {job.title}: {e}")
         s = scorer.score(job)
         threshold = alerts["min_score"] if s.by_ai else alerts.get("keyword_min_score", 80)
         good = s.score >= threshold

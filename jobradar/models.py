@@ -4,6 +4,7 @@ import html
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Callable
 
 
 @dataclass
@@ -17,6 +18,11 @@ class Job:
     location: str = ""
     posted_at: datetime | None = None
     tags: list[str] = field(default_factory=list)
+    # Many Sri Lankan job ads are a picture. The AI reads it when this is set.
+    image_url: str = ""
+    # Optional: fetches the full description/image. Only called for jobs that
+    # pass the keyword filter, to avoid loading hundreds of pages each run.
+    load_details: Callable[["Job"], None] | None = field(default=None, repr=False, compare=False)
 
     @property
     def id(self) -> str:

@@ -31,6 +31,7 @@ include_keywords = [
   "flutter", "dart", "mobile", "android", "ios", "react native",
   "intern", "internship", "trainee", "graduate", "junior", "entry level", "entry-level",
   "associate software", "software engineer", "full stack", "full-stack", "frontend", "front-end",
+  "software developer", "web developer", "app developer", "programmer", "react", "supabase", "firebase",
 ]
 # Job titles containing any of these are skipped without asking the AI.
 exclude_title_keywords = [
@@ -39,6 +40,11 @@ exclude_title_keywords = [
 ]
 
 [sources]
+# Sri Lankan job sites
+rooster = true
+xpressjobs = true
+topjobs = true
+# Remote / international
 remotive = true
 arbeitnow = true
 hackernews = true
@@ -46,16 +52,12 @@ hackernews = true
 # Company career boards. Find the name in the company's careers page URL:
 #   boards.greenhouse.io/<name>   or  job-boards.greenhouse.io/<name>
 #   jobs.lever.co/<name>
-#   apply.workable.com/<name>
 # Add companies you want to work for. Run `python -m jobradar.check_board`
-# to test a name before adding it.
+# to test a name before adding it. (Most Sri Lankan companies post on
+# Rooster, XpressJobs or topjobs instead, which are already watched.)
 greenhouse = [
   # "examplecompany",
 ]
 lever = [
-  # "examplecompany",
-]
-# Workable reading is not tested yet: check a name with check_board first.
-workable = [
   # "examplecompany",
 ]
