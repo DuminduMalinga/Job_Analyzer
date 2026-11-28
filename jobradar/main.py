@@ -105,14 +105,14 @@ def main() -> None:
         store.close()
         return
 
-    from .notify import send_alert
+    from .notify import send_alert, telegram_configured
     from .scoring import make_scorer
 
     scorer = make_scorer(load_profile(), cfg["ai"])
     batch = candidates[: alerts["max_ai_per_run"]]
     if len(candidates) > len(batch):
         print(f"Scoring {len(batch)} now; {len(candidates) - len(batch)} wait for the next run.")
-    sent = 0
+    sent = failed = 0
     for job in batch:
         if job.load_details:
             try:
@@ -125,9 +125,15 @@ def main() -> None:
         print(f"  {s.score:3d}{'' if s.by_ai else 'k'}  {job.title} @ {job.company}")
         notified = send_alert(job, s) if good else False
         sent += notified
+        if good and not notified and telegram_configured():
+            failed += 1  # not saved, so the next run scores it and tries the alert again
+            continue
         store.save(job, s.score, s.verdict, s.matched, s.missing, notified)
     print(f"\nDone. {sent} alert(s) sent.")
     store.close()
+    if failed:
+        # Mark the run as failed so GitHub shows it in red.
+        sys.exit(f"{failed} alert(s) could not be sent. They will be retried on the next run.")
 
 
 if __name__ == "__main__":

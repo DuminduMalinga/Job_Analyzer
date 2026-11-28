@@ -2,7 +2,7 @@ name: Job Radar
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may start it a few minutes late)
+    - cron: "7,37 * * * *"   # twice an hour, away from the busy top of the hour (GitHub may delay or skip runs)
   workflow_dispatch:          # lets you run it by hand from the Actions tab
 
 concurrency:
